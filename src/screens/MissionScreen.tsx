@@ -18,23 +18,37 @@ import './MissionScreen.css';
 
 interface Props {
   mode: GameMode;
+  /** 재도전할 때 출제할 단어. 없으면 전체 10개를 무작위 출제 */
+  retryWords?: string[];
+  /** 이전 라운드까지 누적된 진행 시간 */
+  initialElapsedMs?: number;
   onHome: () => void;
   onComplete: (summary: MissionSummary) => void;
 }
 
 type MissionStatus = 'ready' | 'analyzing' | 'correct' | 'wrong' | 'error';
 
-export function MissionScreen({ mode, onHome, onComplete }: Props) {
+export function MissionScreen({
+  mode,
+  retryWords,
+  initialElapsedMs = 0,
+  onHome,
+  onComplete,
+}: Props) {
   const isRead = mode === 'read';
 
-  const [words] = useState<string[]>(() => createShuffledMissionWords());
+  const [words] = useState<string[]>(
+    () => retryWords ?? createShuffledMissionWords(),
+  );
   const [currentIndex, setCurrentIndex] = useState(0);
   const [status, setStatus] = useState<MissionStatus>('ready');
   const [failCount, setFailCount] = useState(0);
   const [solvedWords, setSolvedWords] = useState<string[]>([]);
   const [skippedWords, setSkippedWords] = useState<string[]>([]);
 
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [elapsedSeconds, setElapsedSeconds] = useState(() =>
+    Math.floor(initialElapsedMs / 1000),
+  );
   const [isTimerStopped, setIsTimerStopped] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isFlashing, setIsFlashing] = useState(false);
@@ -49,6 +63,7 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
   } = useCamera();
 
   const startTimestampRef = useRef<number>(0);
+  const finalElapsedMsRef = useRef(0);
   const flashTimerRef = useRef<number | null>(null);
   // 진행 중인 AI 요청 (중복 요청 방지)
   const requestRef = useRef<AbortController | null>(null);
@@ -58,13 +73,13 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
   const totalCount = words.length;
   const progressPercent = ((currentIndex + 1) / totalCount) * 100;
 
-  // 시작 버튼 클릭 후부터 1초 단위로 경과 시간 측정 (10번째 미션 종료 시 중단)
+  // 시작 버튼 클릭 후부터 1초 단위로 경과 시간 측정 (마지막 미션 종료 시 중단)
   useEffect(() => {
     if (isTimerStopped) {
       return;
     }
     if (startTimestampRef.current === 0) {
-      startTimestampRef.current = Date.now();
+      startTimestampRef.current = Date.now() - initialElapsedMs;
     }
     const intervalId = window.setInterval(() => {
       const nextSeconds = Math.floor(
@@ -74,7 +89,7 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
     }, 250);
 
     return () => window.clearInterval(intervalId);
-  }, [isTimerStopped]);
+  }, [isTimerStopped, initialElapsedMs]);
 
   // 컴포넌트 언마운트 시 음성 및 타이머 정리
   useEffect(() => {
@@ -104,6 +119,15 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
       playCurrentWord();
     }
   }, [mode, currentIndex, status, playCurrentWord]);
+
+  /** 시간 측정을 끝내고 누적 진행 시간(ms)을 반환 */
+  function stopTimer(): number {
+    const finalMs = Date.now() - startTimestampRef.current;
+    finalElapsedMsRef.current = finalMs;
+    setElapsedSeconds(Math.floor(finalMs / 1000));
+    setIsTimerStopped(true);
+    return finalMs;
+  }
 
   function triggerFlashEffect() {
     setIsFlashing(true);
@@ -159,13 +183,9 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
     setSolvedWords((prev) =>
       prev.includes(currentWord) ? prev : [...prev, currentWord],
     );
-    // 10번째 미션 정답 시 시간 측정 즉시 중단
+    // 마지막 미션 정답 시 시간 측정 즉시 중단
     if (currentIndex === totalCount - 1) {
-      const finalSec = Math.floor(
-        (Date.now() - startTimestampRef.current) / 1000,
-      );
-      setElapsedSeconds(finalSec);
-      setIsTimerStopped(true);
+      stopTimer();
     }
   }
 
@@ -186,7 +206,7 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
     if (currentIndex >= totalCount - 1) {
       onComplete({
         mode,
-        elapsedSeconds,
+        elapsedMs: finalElapsedMsRef.current,
         totalCount,
         solvedWords,
         skippedWords,
@@ -212,14 +232,9 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
 
     const nextSkipped = [...skippedWords, currentWord];
     if (currentIndex >= totalCount - 1) {
-      const finalSec = Math.floor(
-        (Date.now() - startTimestampRef.current) / 1000,
-      );
-      setElapsedSeconds(finalSec);
-      setIsTimerStopped(true);
       onComplete({
         mode,
-        elapsedSeconds: finalSec,
+        elapsedMs: stopTimer(),
         totalCount,
         solvedWords,
         skippedWords: nextSkipped,
@@ -520,13 +535,13 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
                 className="skip-btn"
                 onClick={handleSkip}
                 disabled={failCount < 2}
-                aria-label="건너뛰기"
+                aria-label="PASS"
               >
                 <svg viewBox="0 0 28 28" className="action-btn-svg" aria-hidden="true">
                   <polygon points="6,7 16,14 6,21" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
                   <line x1="21" y1="7" x2="21" y2="21" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
                 </svg>
-                <span>건너뛰기</span>
+                <span>PASS</span>
               </button>
             )}
           </div>
@@ -549,7 +564,9 @@ function RetakeButton({ onClick }: { onClick: () => void }) {
         />
         <polygon points="22,6 24,13 17,12" fill="#432c1e" />
       </svg>
-      <span>다시 촬영</span>
+      <span className="retake-label">
+        다시 촬영 <span className="retake-en">(RETAKE)</span>
+      </span>
     </button>
   );
 }

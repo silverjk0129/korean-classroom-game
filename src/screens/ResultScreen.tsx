@@ -1,65 +1,104 @@
-import type { MissionSummary } from '../types';
+import type { CardsKind, MissionSummary } from '../types';
 import { formatElapsedTime } from '../utils/speech';
+import {
+  AnswersIcon,
+  CheckIcon,
+  ClockIcon,
+  HomeIcon,
+  RetryIcon,
+  ReviewIcon,
+  Star,
+  Trophy,
+} from '../components/Icons';
+import '../components/Button.css';
 import './ResultScreen.css';
 
 interface Props {
   summary: MissionSummary;
-  onReplay: () => void;
+  onRetry: () => void;
+  onOpenCards: (kind: CardsKind) => void;
   onHome: () => void;
 }
 
-export function ResultScreen({ summary, onReplay, onHome }: Props) {
-  const isRead = summary.mode === 'read';
+export function ResultScreen({ summary, onRetry, onOpenCards, onHome }: Props) {
+  const passedWords = summary.skippedWords;
+  const isPerfect = passedWords.length === 0;
 
   return (
-    <div className={`result-screen result-screen--${summary.mode}`}>
+    <div className="result-screen">
       <div className="result-card">
-        <div className="result-mode-badge">
-          <span aria-hidden="true">{isRead ? '📖' : '🎧'}</span>
-          <span>{isRead ? '읽고 찾아요' : '듣고 찾아요'}</span>
+        <div className="result-trophy">
+          <Trophy />
+          {isPerfect && (
+            <>
+              <Star className="result-star star-1" />
+              <Star className="result-star star-2" />
+              <Star className="result-star star-3" />
+              <Star className="result-star star-4" />
+            </>
+          )}
         </div>
 
-        <div className="result-trophy" aria-hidden="true">🏆</div>
-        <h1 className="result-title">완료!</h1>
+        <h1 className="result-title">{isPerfect ? '축하해요!' : '미션 완료!'}</h1>
+        {isPerfect && <p className="result-perfect">PERFECT!</p>}
 
-        <div className="result-stats">
+        <dl className="result-stats">
           <div className="result-stat-item">
-            <span className="stat-icon" aria-hidden="true">⏱</span>
-            <span className="stat-value">{formatElapsedTime(summary.elapsedSeconds)}</span>
-          </div>
-
-          <div className="result-stat-item">
-            <span className="stat-icon" aria-hidden="true">✅</span>
-            <span className="stat-value">
+            <dt>
+              <CheckIcon />
+              정답
+            </dt>
+            <dd>
               {summary.solvedWords.length}/{summary.totalCount}
-            </span>
+            </dd>
           </div>
-
           <div className="result-stat-item">
-            <span className="stat-icon" aria-hidden="true">⏭</span>
-            <span className="stat-value">{summary.skippedWords.length}</span>
+            <dt>
+              <ClockIcon />
+              시간
+            </dt>
+            <dd>{formatElapsedTime(Math.floor(summary.elapsedMs / 1000))}</dd>
           </div>
-        </div>
+        </dl>
 
-        {summary.skippedWords.length > 0 && (
-          <div className="result-skipped-box" aria-label="건너뛴 단어">
-            <span className="skipped-label">⏭</span>
-            <div className="skipped-chips">
-              {summary.skippedWords.map((word) => (
-                <span key={word} className="skipped-chip">
-                  {word}
-                </span>
+        {isPerfect ? (
+          <p className="result-praise">참 잘했어요!</p>
+        ) : (
+          <section className="result-passed" aria-label="PASS한 단어">
+            <h2>PASS {passedWords.length}개</h2>
+            <ul>
+              {passedWords.map((word) => (
+                <li key={word}>{word}</li>
               ))}
-            </div>
-          </div>
+            </ul>
+          </section>
         )}
 
         <div className="result-actions">
-          <button type="button" className="result-btn result-btn--replay" onClick={onReplay}>
-            다시 하기
-          </button>
-          <button type="button" className="result-btn result-btn--home" onClick={onHome}>
-            처음으로
+          {isPerfect ? (
+            <button type="button" className="ui-btn ui-btn--yellow" onClick={() => onOpenCards('review')}>
+              <ReviewIcon />
+              <span>복습</span>
+              <small lang="en">REVIEW</small>
+            </button>
+          ) : (
+            <>
+              <button type="button" className="ui-btn ui-btn--yellow" onClick={onRetry}>
+                <RetryIcon />
+                <span>재도전</span>
+                <small lang="en">RETRY</small>
+              </button>
+              <button type="button" className="ui-btn ui-btn--purple" onClick={() => onOpenCards('answers')}>
+                <AnswersIcon />
+                <span>정답 확인</span>
+                <small lang="en">ANSWERS</small>
+              </button>
+            </>
+          )}
+          <button type="button" className="ui-btn ui-btn--white" onClick={onHome}>
+            <HomeIcon />
+            <span>처음으로</span>
+            <small lang="en">HOME</small>
           </button>
         </div>
       </div>

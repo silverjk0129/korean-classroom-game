@@ -12,9 +12,27 @@ export const MISSION_WORDS = [
   '휴대폰',
 ] as const;
 
-/** 중복 없이 10개 어휘를 무작위 순서로 섞기 (Fisher-Yates) */
-export function createShuffledMissionWords(): string[] {
-  const list = [...MISSION_WORDS];
+export type MissionWord = (typeof MISSION_WORDS)[number];
+
+/** 단어 카드에 쓰는 사물 이미지 (public/images) */
+export const VOCAB_IMAGES: Record<MissionWord, string> = {
+  책상: '/images/vocab-desk.webp',
+  의자: '/images/vocab-chair.webp',
+  문: '/images/vocab-door.webp',
+  책: '/images/vocab-book.webp',
+  볼펜: '/images/vocab-pen.webp',
+  지우개: '/images/vocab-eraser.webp',
+  필통: '/images/vocab-pencilcase.webp',
+  가방: '/images/vocab-bag.webp',
+  안경: '/images/vocab-glasses.webp',
+  휴대폰: '/images/vocab-phone.webp',
+};
+
+/** 중복 없이 어휘를 무작위 순서로 섞기 (Fisher-Yates). 기본은 전체 10개 */
+export function createShuffledMissionWords(
+  words: readonly string[] = MISSION_WORDS,
+): string[] {
+  const list = [...words];
   for (let i = list.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [list[i], list[j]] = [list[j], list[i]];

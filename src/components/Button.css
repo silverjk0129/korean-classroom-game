@@ -1,0 +1,58 @@
+/* 결과 화면과 단어 카드 화면의 공통 버튼 */
+.ui-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 54px;
+  padding: 6px 12px;
+  border: 3px solid #432c1e;
+  border-radius: 20px;
+  box-shadow: 0 4px 0 #432c1e;
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 1.25rem;
+  color: #432c1e;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ui-btn small {
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+.ui-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #432c1e;
+}
+
+.ui-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ui-btn--yellow {
+  background: #fde047;
+}
+
+.ui-btn--purple {
+  background: #c4b5fd;
+}
+
+.ui-btn--white {
+  background: #ffffff;
+}
+
+.ui-btn--green {
+  background: #bbf7d0;
+}
+
+.ui-icon {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+}

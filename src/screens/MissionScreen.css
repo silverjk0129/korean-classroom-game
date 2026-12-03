@@ -713,3 +713,33 @@
 .resend-btn {
   background: #bbf7d0;
 }
+
+/* '다시 촬영 (RETAKE)': 폭이 좁으면 두 줄로 표시 (버튼 크기는 유지) */
+.retake-label {
+  line-height: 1.15;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.retake-en {
+  display: inline-block;
+  font-size: 0.85em;
+}
+
+.retry-btn .action-btn-svg {
+  flex-shrink: 0;
+}
+
+/* 아주 좁은 화면에서만 글자와 여백을 조금 줄임 */
+@media (max-width: 359px) {
+  .wrong-actions .retry-btn {
+    gap: 3px;
+    padding: 0 2px;
+    font-size: 1rem;
+  }
+
+  .wrong-actions .retry-btn .action-btn-svg {
+    width: 18px;
+    height: 18px;
+  }
+}
