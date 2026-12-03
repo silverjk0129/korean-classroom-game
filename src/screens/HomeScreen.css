@@ -1,0 +1,108 @@
+/* ========================================================
+   HomeScreen.css — 이미지 기반 첫 화면 스타일
+   모바일 세로형에서 스크롤 없이 한 화면에 표시 + 원본 비율 유지
+   ======================================================== */
+
+.home-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: clamp(14px, 3dvh, 28px) clamp(16px, 5vw, 26px) clamp(16px, 3.2dvh, 30px);
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ── 1. 전체 배경 일러스트 ── */
+.home-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 35% center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── 2. 상단 제목 로고 ── */
+.home-header {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.home-title-img {
+  display: block;
+  width: auto;
+  max-width: min(350px, 100%);
+  max-height: clamp(115px, 22dvh, 185px);
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* ── 3. 중앙 교실 일러스트 여백 ── */
+.home-spacer {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+/* ── 4. 하단 모드 선택 버튼 ── */
+.home-modes {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.6dvh, 14px);
+  flex-shrink: 0;
+}
+
+.mode-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 340px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  outline-offset: 4px;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1),
+              filter 0.16s ease;
+  filter: drop-shadow(0 6px 12px rgba(45, 28, 18, 0.25));
+}
+
+.mode-btn:hover,
+.mode-btn:focus-visible {
+  transform: translateY(-3px) scale(1.015);
+  filter: drop-shadow(0 10px 18px rgba(45, 28, 18, 0.32));
+}
+
+.mode-btn:active {
+  transform: translateY(2px) scale(0.975);
+  transition-duration: 0.08s;
+}
+
+.mode-btn-img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: clamp(68px, 12dvh, 108px);
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+}

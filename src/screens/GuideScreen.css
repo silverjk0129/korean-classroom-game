@@ -1,0 +1,217 @@
+/* ========================================================
+   GuideScreen.css — 세로형 4단계 게임 방법 안내 화면
+   제공된 일러스트 이미지 비율 유지 + 세로형 한 화면 배치
+   ======================================================== */
+
+.guide-screen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: #fdf6e7;
+  padding: clamp(10px, 2dvh, 16px) 16px clamp(12px, 2.2dvh, 18px);
+  gap: clamp(8px, 1.4dvh, 12px);
+  overflow: hidden;
+  user-select: none;
+}
+
+/* 모드별 포인트 컬러 */
+.guide-screen--read {
+  --guide-accent: #f97316;
+  --guide-btn-top: #fbbf24;
+  --guide-btn-bottom: #f97316;
+}
+
+.guide-screen--listen {
+  --guide-accent: #8b5cf6;
+  --guide-btn-top: #a78bfa;
+  --guide-btn-bottom: #7c3aed;
+}
+
+/* ── 상단 제목 영역 ── */
+.guide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  min-height: 42px;
+}
+
+.guide-back-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2.5px solid #432c1e;
+  background: #ffffff;
+  color: #432c1e;
+  font-size: 1.25rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 0 #432c1e;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.guide-back-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #432c1e;
+}
+
+.guide-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 3px solid #432c1e;
+  border-radius: 999px;
+  padding: 5px 20px;
+  box-shadow: 0 3px 0 #d6c3a5;
+}
+
+.guide-mode-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.guide-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: #432c1e;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.guide-header-spacer {
+  width: 40px;
+}
+
+/* ── 4단계 세로 카드 목록 ── */
+.guide-steps {
+  list-style: none;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: clamp(6px, 1.2dvh, 10px);
+  overflow-y: auto;
+  padding: 2px 2px 4px;
+}
+
+.guide-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  background: #ffffff;
+  border: 3px solid #432c1e;
+  border-radius: 22px;
+  padding: clamp(6px, 1dvh, 9px) 10px;
+  box-shadow: 0 4px 0 #d6c3a5;
+}
+
+.guide-step-num {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--guide-accent);
+  border: 2.5px solid #432c1e;
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 0 #432c1e;
+}
+
+.guide-card-art {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 이미지 원본 비율 유지 (잘림/찌그러짐 방지) */
+.guide-step-img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: clamp(82px, 14.5dvh, 132px);
+  height: auto;
+  object-fit: contain;
+}
+
+/* 듣기 1단계 스피커 클릭 영역 */
+.guide-audio-wrap {
+  position: relative;
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  transition: transform 0.14s ease;
+}
+
+.guide-audio-wrap.is-speaking {
+  transform: scale(1.015);
+}
+
+.guide-speaker-hotspot {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  width: 44%;
+  height: 84%;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  outline-offset: 2px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.guide-speaker-hotspot:active {
+  background: rgba(139, 92, 246, 0.12);
+}
+
+.guide-speaker-hotspot:focus-visible {
+  outline: 3px solid #7c3aed;
+}
+
+/* ── 하단 큰 시작 버튼 ── */
+.guide-footer {
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.guide-start-btn {
+  width: 100%;
+  height: clamp(52px, 7.5dvh, 62px);
+  border: 3.5px solid #432c1e;
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--guide-btn-top) 0%, var(--guide-btn-bottom) 100%);
+  color: #ffffff;
+  font-size: clamp(1.4rem, 4.5vw, 1.65rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  -webkit-text-stroke: 4px #432c1e;
+  paint-order: stroke fill;
+  box-shadow: 0 5px 0 #432c1e;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.guide-start-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 #432c1e;
+}
+
+.guide-start-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #432c1e;
+}

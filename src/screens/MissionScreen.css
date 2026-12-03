@@ -1,0 +1,563 @@
+/* ========================================================
+   MissionScreen.css — 미션 화면 스타일
+   기존 안내 화면 분위기와 일관 + 읽기(주황) / 듣기(보라) 테마
+   ======================================================== */
+
+.mission-screen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: #fdf6e7;
+  padding: clamp(10px, 1.8dvh, 14px) 16px clamp(12px, 2dvh, 18px);
+  gap: clamp(8px, 1.3dvh, 12px);
+  overflow: hidden;
+  user-select: none;
+}
+
+/* 모드별 포인트 컬러 */
+.mission-screen--read {
+  --m-accent: #f97316;
+  --m-accent-soft: #ffedd5;
+  --m-btn-top: #fbbf24;
+  --m-btn-bottom: #f97316;
+}
+
+.mission-screen--listen {
+  --m-accent: #8b5cf6;
+  --m-accent-soft: #ede9fe;
+  --m-btn-top: #a78bfa;
+  --m-btn-bottom: #7c3aed;
+}
+
+/* ── 1. 상단 바 & 진행률 바 ── */
+.mission-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.mission-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mission-home-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  border: 2.5px solid #432c1e;
+  background: #ffffff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 0 #432c1e;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mission-home-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #432c1e;
+}
+
+.mission-home-svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.mission-counter {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2.8px solid #432c1e;
+  box-shadow: 0 3px 0 #d6c3a5;
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 1.25rem;
+  color: #432c1e;
+}
+
+.mission-counter-sep {
+  opacity: 0.55;
+  font-size: 1rem;
+}
+
+.mission-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2.5px solid #432c1e;
+  box-shadow: 0 3px 0 #d6c3a5;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-size: 0.98rem;
+  color: #432c1e;
+}
+
+.mission-timer-svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.mission-progress-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2.5px solid #432c1e;
+  overflow: hidden;
+}
+
+.mission-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--m-btn-top) 0%, var(--m-btn-bottom) 100%);
+  transition: width 0.25s ease;
+}
+
+/* ── 2. 중상단 미션 제시 카드 ── */
+.mission-prompt-wrap {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.mission-word-card {
+  width: 100%;
+  height: clamp(66px, 10.5dvh, 84px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 3.5px solid #432c1e;
+  border-radius: 22px 20px 24px 19px / 20px 24px 19px 22px;
+  box-shadow: 0 4px 0 #f97316, 0 7px 0 #432c1e;
+}
+
+.mission-word-text {
+  font-family: 'Jua', 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+  font-size: clamp(2.25rem, 8.5vw, 2.85rem);
+  font-weight: 400;
+  line-height: 1;
+  color: #432c1e;
+  letter-spacing: 0.04em;
+}
+
+.mission-speaker-card {
+  width: 100%;
+  height: clamp(66px, 10.5dvh, 84px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 3.5px solid #432c1e;
+  border-radius: 22px 20px 24px 19px / 20px 24px 19px 22px;
+  box-shadow: 0 4px 0 #8b5cf6, 0 7px 0 #432c1e;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mission-speaker-card:hover {
+  transform: translateY(-2px);
+}
+
+.mission-speaker-card:active {
+  transform: translateY(2px);
+}
+
+.mission-speaker-svg {
+  width: 78px;
+  height: 46px;
+  display: block;
+}
+
+.mission-speaker-card.is-speaking {
+  background: #f5f3ff;
+}
+
+.mission-speaker-card.is-speaking .sound-wave {
+  animation: wavePulse 0.75s ease-in-out infinite;
+}
+
+.mission-speaker-card.is-speaking .wave-2 {
+  animation-delay: 0.15s;
+}
+
+.mission-speaker-card.is-speaking .wave-3 {
+  animation-delay: 0.3s;
+}
+
+@keyframes wavePulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+/* ── 3. 중앙 넓은 카메라 영역 ── */
+.mission-camera-area {
+  flex: 1 1 auto;
+  min-height: 180px;
+  display: flex;
+}
+
+.camera-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 26px;
+  border: 3.5px solid #432c1e;
+  background: radial-gradient(circle at center, #334155 0%, #1e293b 100%);
+  box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.35), 0 4px 0 #d6c3a5;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.camera-placeholder-bg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+/* 둥글고 귀여운 노란색 카메라 포커스 브래킷 */
+.camera-focus-brackets {
+  position: relative;
+  width: min(68%, 240px);
+  aspect-ratio: 1 / 1;
+  max-height: 68%;
+  pointer-events: none;
+}
+
+.bracket {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-color: #facc15;
+  border-style: solid;
+  filter: drop-shadow(0 2px 0 rgba(67, 44, 30, 0.6));
+}
+
+.bracket-tl {
+  top: 0;
+  left: 0;
+  border-width: 6px 0 0 6px;
+  border-top-left-radius: 14px;
+}
+
+.bracket-tr {
+  top: 0;
+  right: 0;
+  border-width: 6px 6px 0 0;
+  border-top-right-radius: 14px;
+}
+
+.bracket-bl {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 6px 6px;
+  border-bottom-left-radius: 14px;
+}
+
+.bracket-br {
+  bottom: 0;
+  right: 0;
+  border-width: 0 6px 6px 0;
+  border-bottom-right-radius: 14px;
+}
+
+/* 외곽 장식 별과 반짝이 (촬영 영역 방해 없음) */
+.camera-deco {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.deco-top-left {
+  top: 12px;
+  left: 14px;
+  width: 24px;
+  height: 24px;
+}
+
+.deco-top-right {
+  top: 14px;
+  right: 16px;
+  width: 22px;
+  height: 22px;
+}
+
+.deco-bottom-right {
+  bottom: 14px;
+  right: 16px;
+  width: 22px;
+  height: 22px;
+}
+
+.camera-sparkle-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: #fde047;
+  pointer-events: none;
+}
+
+.dot-1 {
+  width: 7px;
+  height: 7px;
+  bottom: 20px;
+  left: 20px;
+}
+
+.dot-2 {
+  width: 5px;
+  height: 5px;
+  top: 40px;
+  right: 14px;
+  opacity: 0.7;
+}
+
+/* 셔터 플래시 */
+.camera-flash {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0.7;
+  pointer-events: none;
+  animation: flashFade 0.24s ease-out forwards;
+}
+
+@keyframes flashFade {
+  from { opacity: 0.75; }
+  to { opacity: 0; }
+}
+
+/* 정답 / 오답 오버레이 */
+.mission-feedback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  z-index: 3;
+  animation: popIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mission-feedback--correct {
+  background: rgba(20, 83, 45, 0.72);
+  backdrop-filter: blur(2px);
+}
+
+.mission-feedback--wrong {
+  background: rgba(127, 29, 29, 0.66);
+  backdrop-filter: blur(2px);
+}
+
+@keyframes popIn {
+  from { transform: scale(0.88); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.feedback-badge {
+  width: 82px;
+  height: 82px;
+}
+
+.feedback-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.feedback-word {
+  margin: 0;
+  padding: 6px 22px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 3px solid #432c1e;
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 2rem;
+  color: #432c1e;
+  box-shadow: 0 4px 0 #432c1e;
+}
+
+/* ── [DEV TEST ONLY] 테스트용 임시 정답/오답 바 ── */
+.dev-test-panel {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(67, 44, 30, 0.08);
+  border: 1.5px dashed rgba(67, 44, 30, 0.3);
+}
+
+.dev-test-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #6b4b33;
+}
+
+.dev-test-btn {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 2px solid #432c1e;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  color: #ffffff;
+  transition: transform 0.1s ease, opacity 0.12s ease;
+}
+
+.dev-test-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dev-test-btn--correct {
+  background: #16a34a;
+}
+
+.dev-test-btn--wrong {
+  background: #dc2626;
+}
+
+/* ── 4. 하단 촬영 및 상태 액션 영역 ── */
+.mission-footer {
+  flex-shrink: 0;
+  min-height: clamp(66px, 9.5dvh, 80px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shutter-btn {
+  width: clamp(66px, 9.5dvh, 78px);
+  height: clamp(66px, 9.5dvh, 78px);
+  border-radius: 50%;
+  border: 3.5px solid #432c1e;
+  background: linear-gradient(180deg, var(--m-btn-top) 0%, var(--m-btn-bottom) 100%);
+  box-shadow: 0 5px 0 #432c1e;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.shutter-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 #432c1e;
+}
+
+.shutter-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #432c1e;
+}
+
+.shutter-camera-svg {
+  width: 38px;
+  height: 38px;
+  display: block;
+}
+
+.next-arrow-btn {
+  width: 100%;
+  max-width: 240px;
+  height: clamp(56px, 8dvh, 66px);
+  border-radius: 22px;
+  border: 3.5px solid #432c1e;
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+  box-shadow: 0 5px 0 #432c1e;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.next-arrow-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #432c1e;
+}
+
+.next-arrow-svg {
+  width: 38px;
+  height: 28px;
+  display: block;
+}
+
+.wrong-actions {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+}
+
+.retry-btn,
+.skip-btn {
+  flex: 1;
+  height: clamp(54px, 7.8dvh, 62px);
+  border-radius: 20px;
+  border: 3px solid #432c1e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 1.15rem;
+  color: #432c1e;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #432c1e;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.retry-btn {
+  background: #fde047;
+}
+
+.skip-btn {
+  background: #e2e8f0;
+  color: #432c1e;
+}
+
+.skip-btn:not(:disabled) {
+  background: #fed7aa;
+}
+
+.skip-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  box-shadow: 0 2px 0 #94a3b8;
+  border-color: #94a3b8;
+  color: #64748b;
+}
+
+.retry-btn:active,
+.skip-btn:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #432c1e;
+}
+
+.action-btn-svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
