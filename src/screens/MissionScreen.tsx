@@ -7,6 +7,8 @@ import {
   stopKoreanSpeech,
 } from '../utils/speech';
 import { MissionTestPanel } from '../components/MissionTestPanel';
+import { CameraNotice } from '../components/CameraNotice';
+import { useCamera } from '../hooks/useCamera';
 import './MissionScreen.css';
 
 interface Props {
@@ -31,6 +33,15 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
   const [isTimerStopped, setIsTimerStopped] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isFlashing, setIsFlashing] = useState(false);
+  // 촬영한 사진은 화면 표시용으로 메모리에만 보관
+  const [photo, setPhoto] = useState<string | null>(null);
+  const {
+    videoRef,
+    status: cameraStatus,
+    error: cameraError,
+    retry: retryCamera,
+    capture: capturePhoto,
+  } = useCamera();
 
   const startTimestampRef = useRef<number>(0);
   const flashTimerRef = useRef<number | null>(null);
@@ -101,6 +112,9 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
 
   function handleShutterClick() {
     if (status !== 'ready') return;
+    const nextPhoto = capturePhoto();
+    if (!nextPhoto) return;
+    setPhoto(nextPhoto);
     triggerFlashEffect();
   }
 
@@ -145,10 +159,12 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
     setCurrentIndex((prev) => prev + 1);
     setStatus('ready');
     setFailCount(0);
+    setPhoto(null);
   }
 
-  // 오답 후 다시 촬영 버튼
+  // 촬영 후 또는 오답 후 다시 촬영 버튼
   function handleRetry() {
+    setPhoto(null);
     setStatus('ready');
   }
 
@@ -178,6 +194,7 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
     setCurrentIndex((prev) => prev + 1);
     setStatus('ready');
     setFailCount(0);
+    setPhoto(null);
   }
 
   return (
@@ -299,10 +316,10 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
         )}
       </section>
 
-      {/* 3. 중앙 넓은 카메라 영역 (추후 실제 카메라 영상이 들어갈 자리) */}
+      {/* 3. 중앙 넓은 카메라 영역 */}
       <section className="mission-camera-area" aria-label="카메라 촬영 영역">
         <div className="camera-viewport">
-          {/* 임시 카메라 배경 */}
+          {/* 카메라 영상이 나오기 전 배경 */}
           <div className="camera-placeholder-bg" aria-hidden="true">
             <span className="camera-lens-icon">
               <svg viewBox="0 0 64 64" width="56" height="56">
@@ -311,6 +328,18 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
               </svg>
             </span>
           </div>
+
+          {/* 실시간 카메라 영상 */}
+          <video
+            ref={videoRef}
+            className={`camera-video ${cameraStatus === 'live' ? 'is-live' : ''}`}
+            autoPlay
+            playsInline
+            muted
+          />
+
+          {/* 촬영한 사진 */}
+          {photo && <img className="camera-photo" src={photo} alt="촬영한 사진" />}
 
           {/* 외곽 장식용 작은 별과 반짝이 (중앙 촬영 방해 없음) */}
           <svg className="camera-deco deco-top-left" viewBox="0 0 32 32" aria-hidden="true">
@@ -332,6 +361,11 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
             <span className="bracket bracket-bl" />
             <span className="bracket bracket-br" />
           </div>
+
+          {/* 카메라 준비 중 / 사용 불가 안내 */}
+          {!photo && cameraStatus !== 'live' && (
+            <CameraNotice error={cameraError} onRetry={retryCamera} />
+          )}
 
           {/* 셔터 플래시 효과 */}
           {isFlashing && <div className="camera-flash" aria-hidden="true" />}
@@ -385,11 +419,12 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
 
       {/* 4. 하단 촬영 / 상태별 액션 버튼 */}
       <footer className="mission-footer">
-        {status === 'ready' && (
+        {status === 'ready' && !photo && (
           <button
             type="button"
             className="shutter-btn"
             onClick={handleShutterClick}
+            disabled={cameraStatus !== 'live'}
             aria-label="촬영"
           >
             <svg viewBox="0 0 56 56" className="shutter-camera-svg" aria-hidden="true">
@@ -405,6 +440,12 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
               <circle cx="42" cy="21.5" r="2.2" fill="#f97316" />
             </svg>
           </button>
+        )}
+
+        {status === 'ready' && photo && (
+          <div className="wrong-actions">
+            <RetakeButton onClick={handleRetry} />
+          </div>
         )}
 
         {status === 'correct' && (
@@ -429,23 +470,7 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
 
         {status === 'wrong' && (
           <div className="wrong-actions">
-            <button
-              type="button"
-              className="retry-btn"
-              onClick={handleRetry}
-            >
-              <svg viewBox="0 0 28 28" className="action-btn-svg" aria-hidden="true">
-                <path
-                  d="M 21 11 A 8 8 0 1 0 22 17"
-                  fill="none"
-                  stroke="#432c1e"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-                <polygon points="22,6 24,13 17,12" fill="#432c1e" />
-              </svg>
-              <span>다시 촬영</span>
-            </button>
+            <RetakeButton onClick={handleRetry} />
 
             <button
               type="button"
@@ -464,5 +489,23 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
         )}
       </footer>
     </div>
+  );
+}
+
+function RetakeButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" className="retry-btn" onClick={onClick}>
+      <svg viewBox="0 0 28 28" className="action-btn-svg" aria-hidden="true">
+        <path
+          d="M 21 11 A 8 8 0 1 0 22 17"
+          fill="none"
+          stroke="#432c1e"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        <polygon points="22,6 24,13 17,12" fill="#432c1e" />
+      </svg>
+      <span>다시 촬영</span>
+    </button>
   );
 }
