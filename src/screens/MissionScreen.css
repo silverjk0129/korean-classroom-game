@@ -313,6 +313,118 @@
   cursor: not-allowed;
 }
 
+/* 촬영 전 개인정보 안내 */
+.camera-privacy-tip {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 76px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 14px;
+  background: rgba(30, 41, 59, 0.72);
+  color: #ffffff;
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  text-align: center;
+  word-break: keep-all;
+  pointer-events: none;
+}
+
+.camera-privacy-tip [lang='en'] {
+  font-family: var(--sans);
+  font-size: 0.68rem;
+  opacity: 0.8;
+}
+
+/* AI 분석 중 & 통신 오류 */
+.mission-feedback--analyzing {
+  background: rgba(30, 41, 59, 0.5);
+}
+
+.mission-feedback--error {
+  background: rgba(30, 41, 59, 0.88);
+  color: #ffffff;
+  padding: 16px;
+  text-align: center;
+  font-family: 'Jua', 'Pretendard', sans-serif;
+}
+
+.analyzing-stage {
+  position: relative;
+  width: 120px;
+  height: 110px;
+  display: grid;
+  place-items: center;
+}
+
+.analyzing-glass {
+  font-size: 4rem;
+  line-height: 1;
+  animation: glassSearch 1.4s ease-in-out infinite;
+}
+
+.analyzing-star {
+  position: absolute;
+  font-size: 1.4rem;
+  animation: starTwinkle 1s ease-in-out infinite;
+}
+
+.star-a {
+  top: 4px;
+  right: 6px;
+}
+
+.star-b {
+  bottom: 6px;
+  left: 4px;
+  animation-delay: 0.5s;
+}
+
+.analyzing-text {
+  padding: 6px 20px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 3px solid #432c1e;
+  box-shadow: 0 4px 0 #432c1e;
+  font-family: 'Jua', 'Pretendard', sans-serif;
+  font-size: 1.2rem;
+  color: #432c1e;
+}
+
+.analyzing-dot {
+  display: inline-block;
+  animation: dotHop 0.9s ease-in-out infinite;
+}
+
+.analyzing-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.analyzing-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes glassSearch {
+  0%, 100% { transform: translate(-14px, 4px) rotate(-12deg); }
+  50% { transform: translate(14px, -6px) rotate(14deg); }
+}
+
+@keyframes starTwinkle {
+  0%, 100% { transform: scale(0.6); opacity: 0.35; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+@keyframes dotHop {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-6px); }
+}
+
 /* 둥글고 귀여운 노란색 카메라 포커스 브래킷 */
 .camera-focus-brackets {
   position: relative;
@@ -475,50 +587,6 @@
   box-shadow: 0 4px 0 #432c1e;
 }
 
-/* ── [DEV TEST ONLY] 테스트용 임시 정답/오답 바 ── */
-.dev-test-panel {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 4px 10px;
-  border-radius: 12px;
-  background: rgba(67, 44, 30, 0.08);
-  border: 1.5px dashed rgba(67, 44, 30, 0.3);
-}
-
-.dev-test-badge {
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  color: #6b4b33;
-}
-
-.dev-test-btn {
-  padding: 4px 12px;
-  border-radius: 999px;
-  border: 2px solid #432c1e;
-  font-size: 0.82rem;
-  font-weight: 800;
-  cursor: pointer;
-  color: #ffffff;
-  transition: transform 0.1s ease, opacity 0.12s ease;
-}
-
-.dev-test-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.dev-test-btn--correct {
-  background: #16a34a;
-}
-
-.dev-test-btn--wrong {
-  background: #dc2626;
-}
-
 /* ── 4. 하단 촬영 및 상태 액션 영역 ── */
 .mission-footer {
   flex-shrink: 0;
@@ -640,4 +708,8 @@
   width: 22px;
   height: 22px;
   display: block;
+}
+
+.resend-btn {
+  background: #bbf7d0;
 }

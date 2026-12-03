@@ -6,9 +6,14 @@ import {
   speakKoreanWord,
   stopKoreanSpeech,
 } from '../utils/speech';
-import { MissionTestPanel } from '../components/MissionTestPanel';
+import { AnalysisErrorOverlay, AnalyzingOverlay } from '../components/AnalysisOverlay';
 import { CameraNotice } from '../components/CameraNotice';
 import { useCamera } from '../hooks/useCamera';
+import {
+  RecognizeError,
+  recognizeObject,
+  type RecognizeErrorKind,
+} from '../utils/recognize';
 import './MissionScreen.css';
 
 interface Props {
@@ -17,7 +22,7 @@ interface Props {
   onComplete: (summary: MissionSummary) => void;
 }
 
-type MissionStatus = 'ready' | 'correct' | 'wrong';
+type MissionStatus = 'ready' | 'analyzing' | 'correct' | 'wrong' | 'error';
 
 export function MissionScreen({ mode, onHome, onComplete }: Props) {
   const isRead = mode === 'read';
@@ -45,6 +50,9 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
 
   const startTimestampRef = useRef<number>(0);
   const flashTimerRef = useRef<number | null>(null);
+  // 진행 중인 AI 요청 (중복 요청 방지)
+  const requestRef = useRef<AbortController | null>(null);
+  const [errorKind, setErrorKind] = useState<RecognizeErrorKind>('network');
 
   const currentWord = words[currentIndex];
   const totalCount = words.length;
@@ -75,6 +83,8 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
     }
     return () => {
       stopKoreanSpeech();
+      requestRef.current?.abort();
+      requestRef.current = null;
       if (flashTimerRef.current !== null) {
         window.clearTimeout(flashTimerRef.current);
       }
@@ -110,17 +120,40 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
     onHome();
   }
 
+  // 촬영하면 확인 버튼 없이 바로 AI 분석
   function handleShutterClick() {
-    if (status !== 'ready') return;
+    if (status !== 'ready' || requestRef.current) return;
     const nextPhoto = capturePhoto();
     if (!nextPhoto) return;
     setPhoto(nextPhoto);
     triggerFlashEffect();
+    void analyzePhoto(nextPhoto);
   }
 
-  // [TEST] 임시 정답 처리
-  function handleSimulateCorrect() {
-    if (status !== 'ready') return;
+  async function analyzePhoto(image: string) {
+    if (requestRef.current) return;
+    const controller = new AbortController();
+    requestRef.current = controller;
+    setStatus('analyzing');
+    try {
+      const isMatch = await recognizeObject(currentWord, image, controller);
+      // 화면을 벗어난 뒤 도착한 응답은 무시
+      if (requestRef.current !== controller) return;
+      if (isMatch) {
+        handleCorrect();
+      } else {
+        handleWrong();
+      }
+    } catch (error) {
+      if (requestRef.current !== controller) return;
+      setErrorKind(error instanceof RecognizeError ? error.kind : 'network');
+      setStatus('error');
+    } finally {
+      if (requestRef.current === controller) requestRef.current = null;
+    }
+  }
+
+  function handleCorrect() {
     stopKoreanSpeech();
     setStatus('correct');
     setSolvedWords((prev) =>
@@ -136,11 +169,15 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
     }
   }
 
-  // [TEST] 임시 오답 처리
-  function handleSimulateWrong() {
-    if (status !== 'ready') return;
+  function handleWrong() {
     setFailCount((prev) => prev + 1);
     setStatus('wrong');
+  }
+
+  // 통신 오류 후 같은 사진으로 다시 시도
+  function handleResend() {
+    if (status !== 'error' || !photo) return;
+    void analyzePhoto(photo);
   }
 
   // 정답 후 화살표 버튼 → 다음 미션 또는 결과 화면
@@ -162,7 +199,7 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
     setPhoto(null);
   }
 
-  // 촬영 후 또는 오답 후 다시 촬영 버튼
+  // 오답 또는 통신 오류 후 다시 촬영 버튼
   function handleRetry() {
     setPhoto(null);
     setStatus('ready');
@@ -367,6 +404,17 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
             <CameraNotice error={cameraError} onRetry={retryCamera} />
           )}
 
+          {/* 촬영 전 개인정보 안내 */}
+          {status === 'ready' && !photo && cameraStatus === 'live' && (
+            <p className="camera-privacy-tip">
+              <span>📦 사물만 찍어요 · 🙅 얼굴, 이름 X</span>
+              <span lang="en">Objects only. No faces.</span>
+            </p>
+          )}
+
+          {status === 'analyzing' && <AnalyzingOverlay />}
+          {status === 'error' && <AnalysisErrorOverlay kind={errorKind} />}
+
           {/* 셔터 플래시 효과 */}
           {isFlashing && <div className="camera-flash" aria-hidden="true" />}
 
@@ -410,21 +458,14 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
         </div>
       </section>
 
-      {/* [DEV TEST ONLY] 추후 실제 AI 연결 시 제거되는 테스트용 임시 정답/오답 버튼 */}
-      <MissionTestPanel
-        disabled={status !== 'ready'}
-        onSimulateCorrect={handleSimulateCorrect}
-        onSimulateWrong={handleSimulateWrong}
-      />
-
       {/* 4. 하단 촬영 / 상태별 액션 버튼 */}
       <footer className="mission-footer">
-        {status === 'ready' && !photo && (
+        {(status === 'ready' || status === 'analyzing') && (
           <button
             type="button"
             className="shutter-btn"
             onClick={handleShutterClick}
-            disabled={cameraStatus !== 'live'}
+            disabled={status !== 'ready' || cameraStatus !== 'live'}
             aria-label="촬영"
           >
             <svg viewBox="0 0 56 56" className="shutter-camera-svg" aria-hidden="true">
@@ -440,12 +481,6 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
               <circle cx="42" cy="21.5" r="2.2" fill="#f97316" />
             </svg>
           </button>
-        )}
-
-        {status === 'ready' && photo && (
-          <div className="wrong-actions">
-            <RetakeButton onClick={handleRetry} />
-          </div>
         )}
 
         {status === 'correct' && (
@@ -468,23 +503,32 @@ export function MissionScreen({ mode, onHome, onComplete }: Props) {
           </button>
         )}
 
-        {status === 'wrong' && (
+        {(status === 'wrong' || status === 'error') && (
           <div className="wrong-actions">
+            {status === 'error' && (
+              <button type="button" className="retry-btn resend-btn" onClick={handleResend}>
+                다시 시도
+              </button>
+            )}
+
             <RetakeButton onClick={handleRetry} />
 
-            <button
-              type="button"
-              className="skip-btn"
-              onClick={handleSkip}
-              disabled={failCount < 2}
-              aria-label="건너뛰기"
-            >
-              <svg viewBox="0 0 28 28" className="action-btn-svg" aria-hidden="true">
-                <polygon points="6,7 16,14 6,21" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-                <line x1="21" y1="7" x2="21" y2="21" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
-              </svg>
-              <span>건너뛰기</span>
-            </button>
+            {/* 통신 오류 때는 이미 2회 실패한 경우에만 건너뛰기 표시 */}
+            {(status === 'wrong' || failCount >= 2) && (
+              <button
+                type="button"
+                className="skip-btn"
+                onClick={handleSkip}
+                disabled={failCount < 2}
+                aria-label="건너뛰기"
+              >
+                <svg viewBox="0 0 28 28" className="action-btn-svg" aria-hidden="true">
+                  <polygon points="6,7 16,14 6,21" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+                  <line x1="21" y1="7" x2="21" y2="21" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
+                </svg>
+                <span>건너뛰기</span>
+              </button>
+            )}
           </div>
         )}
       </footer>

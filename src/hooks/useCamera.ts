@@ -3,8 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 export type CameraStatus = 'starting' | 'live' | 'error';
 export type CameraError = 'denied' | 'notfound' | 'insecure' | 'unavailable';
 
-/** 촬영 사진의 긴 변 최대 크기(px) */
-const MAX_PHOTO_SIZE = 1280;
+/** 촬영 사진의 긴 변 최대 크기(px). AI 전송 용량과 비용을 줄이기 위한 크기 */
+const MAX_PHOTO_SIZE = 768;
 
 function toCameraError(error: unknown): CameraError {
   const name = error instanceof DOMException ? error.name : '';
@@ -16,7 +16,7 @@ function toCameraError(error: unknown): CameraError {
 /**
  * 후면 카메라 영상을 <video>에 연결하고 사진을 캡처합니다.
  * 화면을 벗어나거나 앱이 백그라운드로 가면 카메라를 끕니다.
- * 사진은 메모리에만 만들며 전송하거나 저장하지 않습니다.
+ * 사진은 메모리에만 만들며 저장하지 않습니다.
  */
 export function useCamera() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -138,7 +138,7 @@ export function useCamera() {
       canvas.width,
       canvas.height,
     );
-    return canvas.toDataURL('image/jpeg', 0.9);
+    return canvas.toDataURL('image/jpeg', 0.8);
   }, []);
 
   return { videoRef, status, error, retry, capture };
