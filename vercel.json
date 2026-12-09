@@ -1,3 +1,6 @@
 {
-  "rewrites": [{ "source": "/teacher/:path*", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/teacher", "destination": "/index.html" },
+    { "source": "/teacher/(.*)", "destination": "/index.html" }
+  ]
 }
